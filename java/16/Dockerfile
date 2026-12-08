@@ -33,6 +33,9 @@ RUN 		apt-get update -y \
  			&& git lfs install --system \
  			&& useradd -d /home/container -m container
 
+COPY        ./../trust-serial-data.sh /tmp/
+RUN         bash /tmp/trust-serial-data.sh /opt/java/openjdk && rm /tmp/trust-serial-data.sh
+
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
