@@ -60,6 +60,12 @@ if ! grep -qsE '^JAVA_VERSION="?1\.|^JVM_VARIANT="?Openj9' "${java4shell_java%/b
 fi
 unset java4shell_java
 
+# CVE-2021-44228 (Log4Shell): stop log4j 2.10-2.14 expanding ${...} lookups in log messages.
+# An env var rather than -Dlog4j2.formatMsgNoLookups so nothing new shows in the console.
+# log4j before 2.10 ignores it, and so do the console converters of unpatched Paper-family builds
+# (Purpur 1.16.5 still expands lookups with it set).
+export LOG4J_FORMAT_MSG_NO_LOOKUPS=true
+
 # Print Java version
 printf "\033[1m\033[33mcontainer@pterodactyl~ \033[0mjava -version\n"
 java -version
