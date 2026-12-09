@@ -32,6 +32,9 @@ RUN 		apt-get update -y \
  			&& git lfs install --system \
  			&& useradd -d /home/container -m container
 
+COPY        ./../log4shell /tmp/log4shell
+RUN         bash /tmp/log4shell/patch.sh && rm -r /tmp/log4shell
+
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container

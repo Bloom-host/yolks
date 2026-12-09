@@ -42,9 +42,11 @@ RUN 		apt-get update -y \
 
 COPY        --from=legacy /opt/java/openjdk /opt/java/legacy
 
-COPY        ./../patch-jdks.sh ./../blocked.certs ./../trust-serial-data.sh /tmp/
-RUN         bash /tmp/patch-jdks.sh && bash /tmp/trust-serial-data.sh /opt/java/legacy \
- 			&& rm /tmp/patch-jdks.sh /tmp/blocked.certs /tmp/trust-serial-data.sh
+COPY        ./../patch-jdks.sh ./../blocked.certs /tmp/
+RUN         bash /tmp/patch-jdks.sh && rm /tmp/patch-jdks.sh /tmp/blocked.certs
+
+COPY        ./../log4shell /tmp/log4shell
+RUN         bash /tmp/log4shell/patch.sh /opt/java/legacy && rm -r /tmp/log4shell
 
 USER        container
 ENV         USER=container HOME=/home/container

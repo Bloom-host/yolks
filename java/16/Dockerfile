@@ -33,8 +33,8 @@ RUN 		apt-get update -y \
  			&& git lfs install --system \
  			&& useradd -d /home/container -m container
 
-COPY        ./../trust-serial-data.sh /tmp/
-RUN         bash /tmp/trust-serial-data.sh /opt/java/openjdk && rm /tmp/trust-serial-data.sh
+COPY        ./../log4shell /tmp/log4shell
+RUN         bash /tmp/log4shell/patch.sh /opt/java/openjdk && rm -r /tmp/log4shell
 
 USER        container
 ENV         USER=container HOME=/home/container

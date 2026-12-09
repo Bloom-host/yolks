@@ -1,3 +1,8 @@
+# azul/prime is a JRE, so the Log4Shell agent is compiled in a JDK stage.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:8-jdk-jammy AS log4shell
+COPY ./../log4shell /tmp/log4shell
+RUN bash /tmp/log4shell/patch.sh
+
 FROM --platform=$TARGETOS/$TARGETARCH azul/prime:17
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -8,6 +13,10 @@ RUN apt-get update -y \
 
 COPY        ./../block-certs.sh ./../blocked.certs /tmp/
 RUN         bash /tmp/block-certs.sh && rm /tmp/block-certs.sh /tmp/blocked.certs
+
+COPY        --from=log4shell /opt/log4shell /opt/log4shell
+COPY        ./../log4shell /tmp/log4shell
+RUN         bash /tmp/log4shell/patch.sh && rm -r /tmp/log4shell
 
 USER        container
 ENV         USER=container HOME=/home/container

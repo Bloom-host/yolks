@@ -22,6 +22,9 @@ RUN apt-get update -y \
 ENV JAVA_HOME=/opt/java/graalvm \
     PATH="/opt/java/graalvm/bin:$PATH"
 
+COPY        ./../log4shell /tmp/log4shell
+RUN         bash /tmp/log4shell/patch.sh && rm -r /tmp/log4shell
+
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
