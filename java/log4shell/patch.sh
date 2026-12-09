@@ -22,6 +22,8 @@ if [ ! -f "$agent" ]; then
 	jar cfm "$agent" manifest -C classes log4shell
 fi
 
+# The wrapper's scan needs these; without them it would leave the agent out on every start.
+for tool in cat tr grep; do [ -x /usr/bin/$tool ]; done
 wrapped=0
 for java in $(find /opt -path '*/bin/java' -type f); do
 	flag=
@@ -32,9 +34,9 @@ for java in $(find /opt -path '*/bin/java' -type f); do
 	# The agent is left out when the jar is missing or already given, and where the JVM would refuse it out
 	# loud: a custom system class loader aborts the JVM, and CDS/AOT archive dumps (and AOT caches built
 	# without it) fail with any agent. The options are read as text (argv, @argfiles, option variables)
-	# with quotes dropped. What it can't read the way the JVM does also leaves it out: VM options files,
-	# @files in JDK_JAVA_OPTIONS or that aren't regular files, backslash escapes, and a scan that fails
-	# (grep exits 2). A wrong guess only leaves the server unprotected, never unable to start.
+	# with comment lines and quotes dropped. What it can't read the way the JVM does also leaves it out:
+	# VM options files, @files in JDK_JAVA_OPTIONS or that aren't regular files, backslash escapes, and a
+	# scan that fails (grep exits 2). A wrong guess only leaves the server unprotected, never unable to start.
 	sed "s|__JAVA__|$java.real$flag|" > "$java" <<-'WRAPPER'
 		#!/bin/sh
 		agent=-javaagent:/opt/log4shell/agent.jar
@@ -47,11 +49,13 @@ for java in $(find /opt -path '*/bin/java' -type f); do
 		}
 		case $JDK_JAVA_OPTIONS in *@*) agent= ;; esac
 		[ -f /opt/log4shell/agent.jar ] || agent=
-		opts "$@" 2>/dev/null | /usr/bin/tr -d '\042\047' 2>/dev/null | /usr/bin/grep -qE '\\|(^|[[:space:]])(UNREADABLE|-Djava\.system\.class\.loader=|-Xshare:(dump|on)|-XX:\+DumpSharedSpaces|-XX:ArchiveClassesAtExit=|-XX:\+AutoCreateSharedArchive|-XX:\+RecordDynamicDumpInfo|-XX:[+-]?AOT|-XX:VMOptionsFile=|-XX:Flags=|-Xoptionsfile=|-javaagent:/opt/log4shell/agent[.]jar([=[:space:]]|$))' 2>/dev/null
+		opts "$@" 2>/dev/null | /usr/bin/grep -v '^[[:space:]]*#' 2>/dev/null | /usr/bin/tr -d '\042\047' 2>/dev/null | /usr/bin/grep -qE '\\|(^|[[:space:]])(UNREADABLE|-Djava\.system\.class\.loader=|-Xshare:(dump|on)|-XX:\+DumpSharedSpaces|-XX:ArchiveClassesAtExit=|-XX:\+AutoCreateSharedArchive|-XX:\+RecordDynamicDumpInfo|-XX:[+-]?AOT|-XX:VMOptionsFile=|-XX:Flags=|-Xoptionsfile=|-javaagent:/opt/log4shell/agent[.]jar([=[:space:]]|$))' 2>/dev/null
 		[ $? -eq 1 ] || agent=
 		exec __JAVA__ ${agent:+"$agent"} "$@"
 	WRAPPER
 	chmod 755 "$java"
+	# The agent must load without changing anything java -version prints.
+	"$java" -version 2>&1 | cmp -s - <("$java.real" -version 2>&1)
 	wrapped=$((wrapped + 1))
 done
 [ "$wrapped" -gt 0 ]
