@@ -62,10 +62,6 @@ is tagged correctly.
     * `ghcr.io/bloom-host/yolks:java_11`
   * [`java11 - OpenJ9`](java/11j9)
     * `ghcr.io/bloom-host/yolks:java_11j9`
-  * [`java16`](java/16)
-    * `ghcr.io/bloom-host/yolks:java_16`
-  * [`java16 - OpenJ9`](java/16j9)
-    * `ghcr.io/bloom-host/yolks:java_16j9`
   * [`java17`](java/17)
     * `ghcr.io/bloom-host/yolks:java_17`
   * [`java17 - Azul`](java/17-azul)
@@ -74,14 +70,6 @@ is tagged correctly.
     * `ghcr.io/bloom-host/yolks:java_17-graalvm`
   * [`java17 - OpenJ9`](java/17j9)
     * `ghcr.io/bloom-host/yolks:java_17j9`
-  * [`java18`](java/18)
-    * `ghcr.io/bloom-host/yolks:java_18`
-  * [`java18 - OpenJ9`](java/18j9)
-    * `ghcr.io/bloom-host/yolks:java_18j9`
-  * [`java19`](java/19)
-    * `ghcr.io/bloom-host/yolks:java_19`
-  * [`java19 - OpenJ9`](java/19j9)
-    * `ghcr.io/bloom-host/yolks:java_19j9`
   * [`java21`](java/21)
     * `ghcr.io/bloom-host/yolks:java_21`
   * [`java21 - Azul`](java/21-azul)
@@ -90,10 +78,6 @@ is tagged correctly.
 	* `ghcr.io/bloom-host/yolks:java_21-graalvm`
   * [`java21 - Misc Packages`](java/21-misc-packages)
 	* `ghcr.io/bloom-host/yolks:java_21-misc-packages`
-  * [`java24`](java/24)
-    * `ghcr.io/bloom-host/yolks:java_24`
-  * [`java24 - GraalVM`](java/24-graalvm)
-	* `ghcr.io/bloom-host/yolks:java_24-graalvm`
   * [`java25`](java/25)
 	  * `ghcr.io/bloom-host/yolks:java_25`
 * [`nodejs`](nodejs)
