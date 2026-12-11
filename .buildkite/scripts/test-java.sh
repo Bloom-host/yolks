@@ -21,7 +21,7 @@ RUN_ID="${BUILDKITE_JOB_ID:-local-$$}"
 SAFE_ID="$(printf '%s' "$RUN_ID" | tr -cd 'a-zA-Z0-9' | tr 'A-Z' 'a-z')"
 IMAGE="yolks-ci:java_${TAG}-${SAFE_ID}"
 SIG_CONTAINER="yolks-ci-sig-${TAG}-${SAFE_ID}"
-TMP_DIR="$(mktemp -d)"
+TMP_DIR="$(mktemp -d "$ROOT/.ci-tmp-${TAG}-${SAFE_ID}.XXXXXX")"
 
 cleanup() {
     docker rm -f "$SIG_CONTAINER" >/dev/null 2>&1 || true
@@ -36,7 +36,9 @@ for script in java/entrypoint.sh java/log4shell/patch.sh java/log4shell/verify.s
 done
 
 echo "--- :docker: Build java_${TAG} (runs BuildKit verify.sh suite)"
-DOCKER_BUILDKIT=1 docker build \
+# --load because Buildkite hosted agents use a remote BuildKit driver, which
+# otherwise leaves the image in its cache instead of the local engine.
+DOCKER_BUILDKIT=1 docker build --load --progress plain \
     -f "java/${TAG}/Dockerfile" \
     -t "$IMAGE" \
     ./java
