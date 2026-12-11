@@ -45,6 +45,9 @@ COPY        --from=legacy /opt/java/openjdk /opt/java/legacy
 COPY        ./../patch-jdks.sh ./../blocked.certs /tmp/
 RUN         bash /tmp/patch-jdks.sh && rm /tmp/patch-jdks.sh /tmp/blocked.certs
 
+RUN         --mount=type=bind,source=log4shell,target=/tmp/log4shell,readonly \
+            bash /tmp/log4shell/patch.sh /opt/java/legacy
+
 USER        container
 ENV         USER=container HOME=/home/container
 WORKDIR     /home/container
