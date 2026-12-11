@@ -1,0 +1,53 @@
+# CI for yolks Java 8 & 11 images. Every step runs .buildkite/scripts/test-java.sh so what CI runs
+# is identical to what a developer runs locally. Image publishing remains in .github/workflows/*.yml.
+#
+# Each image builds in parallel (executing java/log4shell/verify.sh inside BuildKit via a read-only
+# bind mount) and then runs container-level entrypoint, ModLauncher legacy fallback, PID 1 SIGTERM,
+# and layer-leak smoke tests.
+
+# Without this, jobs wait forever on the cluster's default queue if nothing listens there.
+agents:
+  queue: "linux-small"
+
+steps:
+  - label: ":coffee: Java 8 (Temurin)"
+    key: java-8
+    command: .buildkite/scripts/test-java.sh 8
+    notify:
+      - github_commit_status:
+          context: buildkite/java-8
+    timeout_in_minutes: 15
+    # Infrastructure faults only. A failing test exits 1 and must not be retried away.
+    retry: &infra_retry
+      automatic:
+        - exit_status: -1 # agent lost
+          limit: 2
+        - exit_status: 125 # Docker daemon or image pull
+          limit: 1
+
+  - label: ":coffee: Java 8 (OpenJ9)"
+    key: java-8j9
+    command: .buildkite/scripts/test-java.sh 8j9
+    notify:
+      - github_commit_status:
+          context: buildkite/java-8j9
+    timeout_in_minutes: 15
+    retry: *infra_retry
+
+  - label: ":coffee: Java 11 (Temurin)"
+    key: java-11
+    command: .buildkite/scripts/test-java.sh 11
+    notify:
+      - github_commit_status:
+          context: buildkite/java-11
+    timeout_in_minutes: 15
+    retry: *infra_retry
+
+  - label: ":coffee: Java 11 (OpenJ9)"
+    key: java-11j9
+    command: .buildkite/scripts/test-java.sh 11j9
+    notify:
+      - github_commit_status:
+          context: buildkite/java-11j9
+    timeout_in_minutes: 15
+    retry: *infra_retry
